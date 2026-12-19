@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}О проекте{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="mb-4">📖 О проекте</h1>
+
+                <p class="lead">
+                    Добро пожаловать на мой блог! Это учебный проект, созданный
+                    в рамках выпускной квалификационной работы.
+                </p>
+
+                <h3 class="mt-4">Что здесь есть</h3>
+                <ul>
+                    <li>✍️ Создание, редактирование и удаление статей</li>
+                    <li>💬 Комментарии к статьям</li>
+                    <li>❤️ Система лайков</li>
+                    <li>🔍 Поиск и сортировка статей</li>
+                    <li>👤 Личный кабинет с аватаром</li>
+                    <li>🔐 Регистрация и вход</li>
+                </ul>
+
+                <h3 class="mt-4">Технологии</h3>
+                <ul>
+                    <li><strong>Backend:</strong> Python 3.14, Django 6.x</li>
+                    <li><strong>Frontend:</strong> HTML5, CSS3, Bootstrap 5</li>
+                    <li><strong>База данных:</strong> SQLite</li>
+                    <li><strong>Изображения:</strong> Pillow</li>
+                </ul>
+
+                <hr class="my-4">
+
+                <p class="text-muted">
+                    © 2026 Дипломный проект. Django-блог.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

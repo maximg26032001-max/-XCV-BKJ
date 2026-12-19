@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+
+<!-- ПРОГРЕСС-БАР ЧТЕНИЯ -->
+<div class="reading-progress">
+    <div class="reading-progress-bar" id="progressBar"></div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+
+        <!-- Хлебные крошки -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'blog:post_list' %}">Все статьи</a>
+                </li>
+                <li class="breadcrumb-item active">{{ post.title }}</li>
+            </ol>
+        </nav>
+
+        <!-- Статья -->
+        <article class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="card-title mb-3">{{ post.title }}</h1>
+                <p class="meta-icons mb-3">
+                    <svg class="icon"><use href="#icon-user"/></svg> {{ post.author }}
+                    <span class="mx-2">·</span>
+                    <svg class="icon"><use href="#icon-folder"/></svg> {{ post.category }}
+                    <span class="mx-2">·</span>
+                    <svg class="icon"><use href="#icon-calendar"/></svg> {{ post.created_at|date:"d.m.Y H:i" }}
+                </p>
+                <div class="card-text" style="white-space: pre-line;">
+                    {{ post.content }}
+                </div>
+            </div>
+        </article>
+
+        <!-- Кнопки + Лайк -->
+        <div class="mt-4 d-flex gap-2 align-items-center">
+            <a href="{% url 'blog:post_list' %}" class="btn btn-outline-secondary">
+                <svg class="icon"><use href="#icon-arrow-left"/></svg> Назад к списку
+            </a>
+            {% if user == post.author %}
+                <a href="{% url 'blog:post_edit' post.pk %}" class="btn btn-warning">
+                    <svg class="icon"><use href="#icon-edit"/></svg> Редактировать
+                </a>
+                <a href="{% url 'blog:post_delete' post.pk %}" class="btn btn-danger">
+                    <svg class="icon"><use href="#icon-trash"/></svg> Удалить
+                </a>
+            {% endif %}
+
+            <!-- ЛАЙК -->
+            <div class="ms-auto">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'blog:toggle_like' post.pk %}" class="btn btn-outline-danger">
+                        <svg class="icon" {% if user in post.likes.all %}style="fill: #b8474a;"{% endif %}>
+                            <use href="#icon-heart"/>
+                        </svg>
+                        {{ post.total_likes }}
+                    </a>
+                {% else %}
+                    <span class="btn btn-outline-secondary disabled">
+                        <svg class="icon"><use href="#icon-heart"/></svg> {{ post.total_likes }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Комментарии -->
+        <div class="mt-5">
+            <h3 class="mb-4">
+                <svg class="icon icon-lg"><use href="#icon-comment"/></svg>
+                Комментарии ({{ comments.count }})
+            </h3>
+
+            {% if user.is_authenticated %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ comment_form }}
+                            <button type="submit" class="btn btn-primary mt-3">Отправить</button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    Чтобы оставить комментарий,
+                    <a href="{% url 'users:login' %}">войдите</a> или
+                    <a href="{% url 'users:register' %}">зарегистрируйтесь</a>.
+                </div>
+            {% endif %}
+
+            {% for comment in comments %}
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>
+                                    <svg class="icon"><use href="#icon-user"/></svg>
+                                    {{ comment.author }}
+                                </strong>
+                                <small class="text-muted"> · {{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                            </div>
+                            {% if user == comment.author or user.is_staff %}
+                                <a href="{% url 'blog:comment_delete' comment.pk %}"
+                                   class="btn btn-sm btn-outline-danger">
+                                    <svg class="icon"><use href="#icon-trash"/></svg>
+                                </a>
+                            {% endif %}
+                        </div>
+                        <p class="mt-2 mb-0">{{ comment.text }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">Пока комментариев нет. Будь первым!</p>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<!-- СКРИПТ ПРОГРЕСС-БАРА -->
+<script>
+    const progressBar = document.getElementById('progressBar');
+
+    function updateProgress() {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+        progressBar.style.width = progress + '%';
+    }
+
+    window.addEventListener('scroll', updateProgress);
+    window.addEventListener('resize', updateProgress);
+    updateProgress();
+</script>
+
+{% endblock %}

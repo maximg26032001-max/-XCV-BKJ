@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Страница не найдена{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto text-center py-5">
+
+        <div class="error-404-code">404</div>
+
+        <h1 class="mb-3" style="font-size: 2rem;">
+            Страница не найдена
+        </h1>
+
+        <p class="text-muted mb-4" style="font-size: 1.1rem;">
+            Возможно, она была удалена, переименована,
+            или вы ошиблись в адресе.
+        </p>
+
+        <div class="d-flex gap-2 justify-content-center">
+            <a href="{% url 'blog:post_list' %}" class="btn btn-primary">
+                <svg class="icon"><use href="#icon-arrow-left"/></svg> На главную
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
